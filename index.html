@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test Your Knowledge</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: #020617;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      border: 1px solid #1e293b;
+    }
+
+    .brand-header {
+      margin-bottom: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .brand-header img {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      color: #38bdf8;
+      font-size: 1.8rem;
+    }
+    .tagline {
+      text-align: center;
+      margin: 10px 0 22px;
+      font-size: 0.95rem;
+      color: #a5b4fc;
+      font-style: italic;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #e5e7eb;
+    }
+    button {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(34,197,94,0.35);
+      background: #16a34a;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+    .question {
+      background: #020617;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .question h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #e5e7eb;
+    }
+    .options label {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+    }
+    .options input {
+      margin-right: 8px;
+    }
+    .options label:hover {
+      background: #020617;
+      transform: translateY(-1px);
+    }
+    .correct {
+      background: rgba(22,163,74,0.15) !important;
+      border-color: #22c55e !important;
+    }
+    .incorrect {
+      background: rgba(248,113,113,0.15) !important;
+      border-color: #f87171 !important;
+    }
+    .explanation {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .result {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #1d4ed8;
+      color: #e5e7eb;
+      margin-left: 8px;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    .footer span {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="brand-header">
+    <img src="moneva-header.png" alt="Moneva – Beograd / Colombo">
+  </div>
+
+  <h1>Tvoj Study Buddy ti je pripremio:<span class="badge">dva kviza iz svake od šest oblasti - svaki kviz sadrži po deset pitanja; dva sveobuhvatna testa sa po dvadeset pitanja, ENJOY!</span></h1>
+  <p class="tagline">Together we Win. Together we Fail. Whatever the Outcome, We will Prevail!</p>
+
+  <div class="controls">
+    <div>
+      <label for="quizSelect">Izaberi kviz:</label>
+      <select id="quizSelect"></select>
+    </div>
+    <button id="loadQuizBtn">Učitaj kviz</button>
+    <button id="submitBtn" disabled>Pošalji odgovore</button>
+  </div>
+
+  <div id="quizArea"></div>
+  <div id="result" class="result" style="display:none;"></div>
+
+  <div class="footer">
+    designed and created by <span>Filip Stankovic</span>
+  </div>
+</div>
+
+<script>
+const quizData = {
+  // ===================== BLOK 1 – USTAV =====================
+  'blok1_kviz1': {
+    title: 'Blok 1 – Ustav – Kviz 1',
+    questions: [
+      {
+        question: 'Ko je nosilac suverenosti u Republici Srbiji?',
+        options: ['Narod', 'Vlada', 'Predsednik Republike', 'Narodna skupština'],
+        answer: 0,
+        explanation: 'Suverenost potiče od naroda; vlast proističe iz građana.'
+      },
+      {
+        question: 'Šta znači načelo vladavine prava?',
+        options: [
+          'Da jači uvek pobeđuje',
+          'Da su svi vezani Ustavom i zakonom',
+          'Da sudije same biraju zakone',
+          'Da se zakoni ne moraju primenjivati'
+        ],
+        answer: 1,
+        explanation: 'Vladavina prava znači da su i građani i država obavezani Ustavom i zakonima.'
+      },
+      {
+        question: 'Koja su tri osnovna oblika podele vlasti prema Ustavu?',
+        options: [
+          'Zakonodavna, izvršna i sudska',
+          'Lokalna, regionalna i državna',
+          'Predsednička, skupštinska i sudska',
+          'Politička, pravna i finansijska'
+        ],
+        answer: 0,
+        explanation: 'Klasična podela vlasti: zakonodavna, izvršna i sudska.'
+      },
+      {
+        question: 'Ko je najviši pravni akt u Republici Srbiji?',
+        options: ['Zakon', 'Ustav', 'Uredba Vlade', 'Pravilnik ministra'],
+        answer: 1,
+        explanation: 'Ustav je najviši pravni akt; svi ostali propisi moraju biti u skladu sa njim.'
+      },
+      {
+        question: 'Kako građani neposredno vrše suverenost?',
+        options: [
+          'Samo preko poslanika',
+          'Na referendumima i narodnim inicijativama',
+          'Kroz sudski postupak',
+          'Putem Vlade'
+        ],
+        answer: 1,
+        explanation: 'Neposredno učešće građana ostvaruje se referendumom i narodnom inicijativom.'
+      },
+      {
+        question: 'Da li je diskriminacija po bilo kom osnovu dozvoljena?',
+        options: ['Da', 'Ne'],
+        answer: 1,
+        explanation: 'Ustav zabranjuje svaku diskriminaciju, direktnu i indirektnu.'
+      },
+      {
+        question: 'Šta je lokalna samouprava?',
+        options: [
+          'Sud',
+          'Državno ministarstvo',
+          'Pravo građana da odlučuju o lokalnim poslovima',
+          'Policijski organ'
+        ],
+        answer: 2,
+        explanation: 'Lokalna samouprava je pravo građana da upravljaju lokalnim poslovima preko opština/gradova.'
+      },
+      {
+        question: 'Ko garantuje ljudska i manjinska prava?',
+        options: [
+          'Samo Narodna skupština',
+          'Samo predsednik Republike',
+          'Samo Ustavni sud',
+          'Ustav, zakoni i svi organi koji ih primenjuju'
+        ],
+        answer: 3,
+        explanation: 'Ustav garantuje prava, a svi državni organi imaju obavezu da ih štite i poštuju.'
+      },
+      {
+        question: 'Šta znači načelo socijalne pravde iz Ustava?',
+        options: [
+          'Država se ne meša u socijalna pitanja',
+          'Država teži smanjenju socijalnih razlika i zaštiti ranjivih',
+          'Garancija iste plate svima',
+          'Zabrana socijalne pomoći'
+        ],
+        answer: 1,
+        explanation: 'Socijalna pravda znači da država vodi računa o siromaštvu i nejednakostima.'
+      },
+      {
+        question: 'Ko ne sme biti podvrgnut mučenju ili nečovečnom postupanju?',
+        options: [
+          'Samo pritvorenici',
+          'Samo osuđena lica',
+          'Samo stranci',
+          'Niko – zabrana važi za svako lice'
+        ],
+        answer: 3,
+        explanation: 'Ustav zabranjuje mučenje i nečovečno postupanje prema bilo kome.'
+      }
+    ]
+  },
+
+  'blok1_kviz2': {
+    title: 'Blok 1 – Ustav – Kviz 2',
+    questions: [
+      {
+        question: 'Kakav je politički sistem Republike Srbije prema Ustavu?',
+        options: [
+          'Jednopartijski',
+          'Višepartijski, zasnovan na političkom pluralizmu',
+          'Vojna diktatura',
+          'Apsolutna monarhija'
+        ],
+        answer: 1,
+        explanation: 'Ustav garantuje višepartijski sistem i politički pluralizam.'
+      },
+      {
+        question: 'Ko bira narodne poslanike?',
+        options: [
+          'Predsednik Republike',
+          'Vlada',
+          'Građani na neposrednim izborima',
+          'Ustavni sud'
+        ],
+        answer: 2,
+        explanation: 'Narodne poslanike biraju građani na neposrednim izborima.'
+      },
+      {
+        question: 'Šta je osnovna svrha zaštite manjinskih prava?',
+        options: [
+          'Da manjine nemaju obaveze',
+          'Da manjine imaju pravo na očuvanje identiteta',
+          'Da se ograničava rad većine',
+          'Da manjine ne učestvuju u javnom životu'
+        ],
+        answer: 1,
+        explanation: 'Manjinska prava čuvaju jezik, kulturu, veroispovest i identitet manjina.'
+      },
+      {
+        question: 'Koje od navedenog spada u osnovna ljudska prava?',
+        options: [
+          'Pravo na život',
+          'Pravo na mučenje',
+          'Sloboda mišljenja i izražavanja',
+          'Pravo na obrazovanje'
+        ],
+        answer: 0,
+        explanation: 'Pravo na život je temeljno pravo; mučenje je zabranjeno. (i sloboda izražavanja, obrazovanje su takođe prava, ali ovde se traži jedno tačno prema formatu kviza).'
+      },
+      {
+        question: 'Pod kojim uslovima se ljudska prava mogu ograničiti?',
+        options: [
+          'Nikada',
+          'Samo zakonom, u meri nužnoj i srazmernoj cilju',
+          'Po odluci poslodavca',
+          'Samo odlukom predsednika'
+        ],
+        answer: 1,
+        explanation: 'Ustav dozvoljava ograničenja samo zakonom, uz poštovanje načela srazmernosti.'
+      },
+      {
+        question: 'Ko je dužan da poštuje Ustav i zakon?',
+        options: [
+          'Samo državni organi',
+          'Samo građani',
+          'Samo pravna lica',
+          'Svi – građani, organi vlasti i pravna lica'
+        ],
+        answer: 3,
+        explanation: 'Ustav obavezuje sve – i državu i građane.'
+      },
+      {
+        question: 'Šta znači pravo na pravnu zaštitu?',
+        options: [
+          'Da građanin nema pravo na žalbu',
+          'Da se o pravima i obavezama odlučuje tajno',
+          'Da građanin ima pravo na žalbu i sudsku zaštitu',
+          'Da presuda važi odmah bez kontrole'
+        ],
+        answer: 2,
+        explanation: 'Pravo na pravnu zaštitu uključuje pravo na žalbu i sudsku kontrolu odluka.'
+      },
+      {
+        question: 'Ko može raspisati referendum na državnom nivou?',
+        options: [
+          'Predsednik Republike',
+          'Vlada',
+          'Narodna skupština',
+          'Ustavni sud'
+        ],
+        answer: 2,
+        explanation: 'Referendum na nivou Republike raspisuje Narodna skupština.'
+      },
+      {
+        question: 'Koja je uloga Ustavnog suda?',
+        options: [
+          'Da sudi u krivičnim predmetima',
+          'Da odlučuje o ustavnosti zakona i drugih opštih akata',
+          'Da bira predsednika Republike',
+          'Da donosi zakone'
+        ],
+        answer: 1,
+        explanation: 'Ustavni sud kontroliše usklađenost zakona i drugih akata sa Ustavom.'
+      },
+      {
+        question: 'Da li su prava iz radnog odnosa zaštićena Ustavom?',
+        options: [
+          'Nisu uopšte pomenuta',
+          'Jesu – kroz pravo na rad i pravične uslove rada',
+          'Samo za državne službenike',
+          'Samo za javni sektor'
+        ],
+        answer: 1,
+        explanation: 'Ustav priznaje pravo na rad i dostojanstvene uslove rada za sve.'
+      }
+    ]
+  },
+
+  // ===================== BLOK 2 – DRŽAVNI ORGANI =====================
+  'blok2_kviz1': {
+    title: 'Blok 2 – Državni organi – Kviz 1',
+    questions: [
+      {
+        question: 'Ko vrši zakonodavnu vlast u Republici Srbiji?',
+        options: ['Vlada', 'Narodna skupština', 'Predsednik Republike', 'Ustavni sud'],
+        answer: 1,
+        explanation: 'Zakonodavnu vlast vrši Narodna skupština donošenjem zakona.'
+      },
+      {
+        question: 'Koliko traje mandat narodnog poslanika?',
+        options: ['2 godine', '3 godine', '4 godine', '5 godina'],
+        answer: 2,
+        explanation: 'Mandat narodnog poslanika traje 4 godine.'
+      },
+      {
+        question: 'Ko vrši izvršnu vlast?',
+        options: ['Vlada', 'Sudovi', 'Narodna skupština', 'Ustavni sud'],
+        answer: 0,
+        explanation: 'Izvršnu vlast vrši Vlada.'
+      },
+      {
+        question: 'Ko bira predsednika Republike?',
+        options: [
+          'Narodna skupština',
+          'Vlada',
+          'Građani na neposrednim izborima',
+          'Sudovi'
+        ],
+        answer: 2,
+        explanation: 'Predsednik Republike bira se na neposrednim izborima.'
+      },
+      {
+        question: 'Ko štiti ustavnost i zakonitost?',
+        options: ['Opštinski sud', 'Vrhovni sud', 'Ustavni sud', 'Ministar pravde'],
+        answer: 2,
+        explanation: 'Ustavni sud je nadležan za zaštitu ustavnosti i zakonitosti.'
+      },
+      {
+        question: 'Šta je osnovna funkcija Vlade?',
+        options: [
+          'Donosi Ustav',
+          'Vodi unutrašnju i spoljnu politiku i izvršava zakone',
+          'Sudi u krivičnim predmetima',
+          'Organizuje izbore'
+        ],
+        answer: 1,
+        explanation: 'Vlada vodi politiku i izvršava zakone koje donosi Narodna skupština.'
+      },
+      {
+        question: 'Ko usvaja budžet Republike Srbije?',
+        options: [
+          'Vlada',
+          'Narodna skupština',
+          'Predsednik Republike',
+          'Ustavni sud'
+        ],
+        answer: 1,
+        explanation: 'Budžet usvaja Narodna skupština kao najviši predstavnički organ.'
+      },
+      {
+        question: 'Šta su jedinice lokalne samouprave?',
+        options: [
+          'Ministarstva',
+          'Opštine i gradovi',
+          'Samo grad Beograd',
+          'Sudovi'
+        ],
+        answer: 1,
+        explanation: 'Opštine i gradovi su jedinice lokalne samouprave.'
+      },
+      {
+        question: 'Kome je Vlada politički odgovorna?',
+        options: [
+          'Predsedniku Republike',
+          'Narodnoj skupštini',
+          'Ustavnom sudu',
+          'Građanima direktno'
+        ],
+        answer: 1,
+        explanation: 'Vlada je odgovorna Narodnoj skupštini.'
+      },
+      {
+        question: 'Ko obavlja sudsku vlast?',
+        options: [
+          'Samo Ustavni sud',
+          'Sudovi',
+          'Vlada',
+          'Narodna skupština'
+        ],
+        answer: 1,
+        explanation: 'Sudska vlast pripada sudovima kao samostalnim i nezavisnim organima.'
+      }
+    ]
+  },
+
+  'blok2_kviz2': {
+    title: 'Blok 2 – Državni organi – Kviz 2',
+    questions: [
+      {
+        question: 'Ko može predložiti zakon Narodnoj skupštini?',
+        options: [
+          'Samo Vlada',
+          'Samo predsednik Republike',
+          'Narodni poslanik, Vlada, najmanje 30.000 birača i drugi ovlašćeni predlagači',
+          'Samo Ustavni sud'
+        ],
+        answer: 2,
+        explanation: 'Više subjekata ima pravo predlaganja zakona, uključujući poslanike i Vladu.'
+      },
+      {
+        question: 'Koliko traje mandat predsednika Republike?',
+        options: ['3 godine', '4 godine', '5 godina', '7 godina'],
+        answer: 2,
+        explanation: 'Mandat predsednika traje 5 godina.'
+      },
+      {
+        question: 'Ko raspisuje izbore za Narodnu skupštinu?',
+        options: [
+          'Predsednik Republike',
+          'Vlada',
+          'Narodna skupština',
+          'Ustavni sud'
+        ],
+        answer: 0,
+        explanation: 'Izbore za Narodnu skupštinu raspisuje predsednik Republike.'
+      },
+      {
+        question: 'Ko potvrđuje međunarodne ugovore?',
+        options: [
+          'Vlada',
+          'Narodna skupština',
+          'Ustavni sud',
+          'Lokalna samouprava'
+        ],
+        answer: 1,
+        explanation: 'Međunarodne ugovore potvrđuje Narodna skupština zakonom o ratifikaciji.'
+      },
+      {
+        question: 'Šta obuhvata sudska vlast?',
+        options: [
+          'Primenu zakona u konkretnim sporovima',
+          'Donošenje zakona',
+          'Izvršavanje budžeta',
+          'Raspisivanje izbora'
+        ],
+        answer: 0,
+        explanation: 'Sudska vlast rešava sporove primenom zakona.'
+      },
+      {
+        question: 'Da li su sudije nezavisne u vršenju funkcije?',
+        options: ['Da', 'Ne'],
+        answer: 0,
+        explanation: 'Sudije su samostalne i nezavisne; sude na osnovu Ustava, zakona i dokaza.'
+      },
+      {
+        question: 'Šta je osnovna uloga Narodne skupštine?',
+        options: [
+          'Primena zakona',
+          'Donošenje zakona i kontrola Vlade',
+          'Presuđivanje u sporovima',
+          'Izdavanje ličnih dokumenata'
+        ],
+        answer: 1,
+        explanation: 'Skupština donosi zakone i vrši nadzor nad radom Vlade.'
+      },
+      {
+        question: 'Ko je organ državne uprave?',
+        options: [
+          'Ministarstvo',
+          'Sud',
+          'Narodna skupština',
+          'Lokalna samouprava'
+        ],
+        answer: 0,
+        explanation: 'Ministarstva su organi državne uprave u okviru izvršne vlasti.'
+      },
+      {
+        question: 'Ko štiti prava građana od nezakonitih odluka organa uprave putem upravnog spora?',
+        options: [
+          'Upravni sud',
+          'Ustavni sud',
+          'Narodna skupština',
+          'Predsednik Republike'
+        ],
+        answer: 0,
+        explanation: 'Upravni sud odlučuje u upravnim sporovima protiv upravnih akata.'
+      },
+      {
+        question: 'Da li lokalna samouprava ima svoje organe (npr. skupštinu opštine, gradonačelnika)?',
+        options: ['Da', 'Ne'],
+        answer: 0,
+        explanation: 'Opštine i gradovi imaju sopstvene organe lokalne samouprave.'
+      }
+    ]
+  },
+
+  // ===================== BLOK 3 – ZUP =====================
+  'blok3_kviz1': {
+    title: 'Blok 3 – ZUP – Kviz 1',
+    questions: [
+      {
+        question: 'Šta je upravni postupak prema ZUP-u?',
+        options: [
+          'Krivični postupak',
+          'Postupak u kome organ odlučuje o pravima, obavezama ili pravnim interesima stranaka',
+          'Parnični postupak između građana',
+          'Postupak pred Ustavnim sudom'
+        ],
+        answer: 1,
+        explanation: 'ZUP uređuje postupak odlučivanja organa uprave o pravima i obavezama stranaka.'
+      },
+      {
+        question: 'Kako se zove lice o čijem se pravu ili obavezi odlučuje u postupku?',
+        options: ['Tužilac', 'Stranka', 'Svedok', 'Okrivljeni'],
+        answer: 1,
+        explanation: 'Lice o čijem se pravu ili obavezi odlučuje zove se stranka.'
+      },
+      {
+        question: 'Koje je osnovno načelo ZUP-a?',
+        options: [
+          'Načelo zakonitosti',
+          'Načelo tajnosti postupka',
+          'Načelo diskrecije bez kontrole',
+          'Načelo pogodnosti organa'
+        ],
+        answer: 0,
+        explanation: 'Organ mora da postupa u skladu sa zakonom i Ustavom – načelo zakonitosti.'
+      },
+      {
+        question: 'Šta je upravni akt (rešenje)?',
+        options: [
+          'Opšti akt za sve građane',
+          'Pojedinačni akt kojim se odlučuje o konkretnom slučaju',
+          'Sudski akt',
+          'Program rada organa'
+        ],
+        answer: 1,
+        explanation: 'Upravni akt je pojedinačna odluka o pravu ili obavezi stranke.'
+      },
+      {
+        question: 'Ko može pokrenuti upravni postupak?',
+        options: [
+          'Samo sud',
+          'Samo organ po službenoj dužnosti',
+          'Samo stranka',
+          'Stranka ili organ po službenoj dužnosti'
+        ],
+        answer: 3,
+        explanation: 'Postupak se može pokrenuti na zahtev stranke ili po službenoj dužnosti.'
+      },
+      {
+        question: 'Koliki je opšti rok za donošenje rešenja (uobičajeno)?',
+        options: ['8 dana', '15 dana', '30 ili 60 dana, u zavisnosti od složenosti', 'Nema roka'],
+        answer: 2,
+        explanation: 'ZUP predviđa rokove od 30 ili 60 dana za donošenje rešenja.'
+      },
+      {
+        question: 'Šta organ radi ako je zahtev stranke nepotpun?',
+        options: [
+          'Odmah odbacuje zahtev',
+          'Poziva stranku da otkloni nedostatke u roku',
+          'Ignoriše nedostatke',
+          'Prosleđuje zahtev sudu'
+        ],
+        answer: 1,
+        explanation: 'Organ poziva stranku da dopuni zahtev u određenom roku.'
+      },
+      {
+        question: 'Šta je žalba u upravnom postupku?',
+        options: [
+          'Pravno sredstvo protiv prvostepenog rešenja',
+          'Krivična prijava',
+          'Ustavna žalba',
+          'Parnična tužba'
+        ],
+        answer: 0,
+        explanation: 'Žalba je redovno pravno sredstvo u upravnom postupku.'
+      },
+      {
+        question: 'Šta je obnova postupka?',
+        options: [
+          'Novo odlučivanje po istom pitanju zbog novih činjenica/dokaza',
+          'Žalba drugostepenom organu',
+          'Upravni spor',
+          'Prekršajni postupak'
+        ],
+        answer: 0,
+        explanation: 'Obnova se dozvoljava kad se pojave nove okolnosti koje mogu uticati na odluku.'
+      },
+      {
+        question: 'Da li organ mora da obrazloži svoje rešenje?',
+        options: ['Da', 'Ne'],
+        answer: 0,
+        explanation: 'Rešenje mora da sadrži obrazloženje zbog prava stranke na pravni lek i pravnu sigurnost.'
+      }
+    ]
+  },
+
+  'blok3_kviz2': {
+    title: 'Blok 3 – ZUP – Kviz 2',
+    questions: [
+      {
+        question: 'Da li je stranka dužna da govori istinu u postupku?',
+        options: ['Da', 'Ne'],
+        answer: 0,
+        explanation: 'Stranka je dužna da iznese tačne podatke i činjenice.'
+      },
+      {
+        question: 'Šta znači načelo materijalne istine?',
+        options: [
+          'Organ odlučuje samo na osnovu zahteva',
+          'Organ utvrđuje pravo činjenično stanje',
+          'Organ ne sme voditi postupak',
+          'Stranka uvek pobedi'
+        ],
+        answer: 1,
+        explanation: 'Organ je dužan da utvrdi stvarno (materijalno) činjenično stanje.'
+      },
+      {
+        question: 'Šta je skraćeni postupak?',
+        options: [
+          'Postupak u kome se uopšte ne odlučuje',
+          'Postupak bez ikakvih dokaza',
+          'Postupak kad je činjenično stanje jasno i nesporno',
+          'Krivični postupak'
+        ],
+        answer: 2,
+        explanation: 'Skraćeni postupak se koristi kada je stanje stvari već poznato i nesporno.'
+      },
+      {
+        question: 'Šta organ mora da obezbedi neukoj stranci?',
+        options: [
+          'Ništa posebno',
+          'Pomoć i obaveštenja o pravima i obavezama',
+          'Besplatnog advokata uvek',
+          'Automatsko usvajanje zahteva'
+        ],
+        answer: 1,
+        explanation: 'Organ pomaže neukoj stranci u zaštiti njenih prava.'
+      },
+      {
+        question: 'Kako se vrši dostavljanje rešenja stranci?',
+        options: [
+          'Usmeno bez zapisnika',
+          'Po pravilima o dostavi – pošta, elektronski ili lično',
+          'Samo preko televizije',
+          'Ne dostavlja se uopšte'
+        ],
+        answer: 1,
+        explanation: 'Dostavljanje se vrši na način propisan ZUP-om radi dokaza prijema.'
+      },
+      {
+        question: 'Šta je upravni spor?',
+        options: [
+          'Parnica između dve firme',
+          'Postupak pred Upravnim sudom protiv konačnog upravnog akta',
+          'Krivični postupak',
+          'Prekršajni postupak'
+        ],
+        answer: 1,
+        explanation: 'Upravni spor je sudska kontrola upravnih akata pred Upravnim sudom.'
+      },
+      {
+        question: 'Kada se rešenje smatra konačnim u upravnom postupku?',
+        options: [
+          'Kada ga potpiše stranka',
+          'Kada je na njega moguće izjaviti žalbu',
+          'Kada se protiv njega ne može izjaviti žalba u upravnom postupku',
+          'Kada ga objavi predsednik opštine'
+        ],
+        answer: 2,
+        explanation: 'Konačnost znači da nema više žalbe u upravnom postupku (moguć je upravni spor).'
+      },
+      {
+        question: 'Šta je ništav upravni akt?',
+        options: [
+          'Akt sa manjim greškama',
+          'Akt donet usmeno',
+          'Akt koji ne proizvodi pravno dejstvo jer ima tešku povredu zakona',
+          'Akt sa pečatom'
+        ],
+        answer: 2,
+        explanation: 'Ničtav akt nema pravno dejstvo zbog naročito teških povreda zakona.'
+      },
+      {
+        question: 'Da li stranka ima pravo uvida u spis predmeta?',
+        options: ['Da', 'Ne'],
+        answer: 0,
+        explanation: 'Stranka ima pravo da pregleda spis i pravi kopije, osim tajnih podataka.'
+      },
+      {
+        question: 'Šta je cilj ZUP-a uopšte?',
+        options: [
+          'Da uspori postupke',
+          'Da onemogući kontrolu organa',
+          'Da obezbedi zakonito, efikasno i pravično odlučivanje',
+          'Da ukine prava stranaka'
+        ],
+        answer: 2,
+        explanation: 'ZUP treba da obezbedi zakonitost, efikasnost i zaštitu prava stranaka.'
+      }
+    ]
+  },
+
+  // ===================== BLOK 4 – ZAKON O RADU =====================
+  'blok4_kviz1': {
+    title: 'Blok 4 – Zakon o radu – Kviz 1',
+    questions: [
+      {
+        question: 'Ko je zaposleni po Zakonu o radu?',
+        options: [
+          'Svako ko povremeno radi',
+          'Fizičko lice u radnom odnosu kod poslodavca',
+          'Samo državni službenik',
+          'Samo direktor'
+        ],
+        answer: 1,
+        explanation: 'Zaposleni je fizičko lice koje je u radnom odnosu kod poslodavca.'
+      },
+      {
+        question: 'Kako se zasniva radni odnos?',
+        options: [
+          'Usmenim dogovorom',
+          'Samo rešenjem poslodavca',
+          'Ugovorom o radu',
+          'Odlukom suda'
+        ],
+        answer: 2,
+        explanation: 'Radni odnos se zasniva zaključenjem ugovora o radu.'
+      },
+      {
+        question: 'Ugovor o radu mora biti zaključen:',
+        options: [
+          'Pismeno, pre stupanja na rad',
+          'Usmeno prvog dana rada',
+          'Posle 3 meseca rada',
+          'Nije obavezno da bude pismeno'
+        ],
+        answer: 0,
+        explanation: 'Zakon zahteva pismeni ugovor pre početka rada.'
+      },
+      {
+        question: 'Koliko u pravilu traje puno radno vreme nedeljno?',
+        options: ['35 časova', '36 časova', '40 časova', '48 časova'],
+        answer: 2,
+        explanation: 'Puno radno vreme je najčešće 40 časova nedeljno.'
+      },
+      {
+        question: 'Koliko najduže može da traje probni rad?',
+        options: ['1 mesec', '3 meseca', '6 meseci', '12 meseci'],
+        answer: 2,
+        explanation: 'Probni rad može trajati najduže 6 meseci.'
+      },
+      {
+        question: 'Koliko najduže može da traje rad na određeno vreme (osnovno pravilo)?',
+        options: ['6 meseci', '12 meseci', '24 meseca', '5 godina'],
+        answer: 2,
+        explanation: 'Rad na određeno vreme u pravilu ne sme trajati duže od 24 meseca, osim izuzetaka.'
+      },
+      {
+        question: 'Šta je poslodavac po Zakonu o radu?',
+        options: [
+          'Samo fizičko lice',
+          'Samo pravno lice',
+          'Pravno ili fizičko lice koje zapošljava zaposlene',
+          'Samo država'
+        ],
+        answer: 2,
+        explanation: 'Poslodavac može biti pravno ili fizičko lice koje angažuje zaposlene.'
+      },
+      {
+        question: 'Šta MORAJU da sadrže osnovni elementi ugovora o radu?',
+        options: [
+          'Samo ime poslodavca',
+          'Samo plata',
+          'Podatke o zaposlenom, poslodavcu, vrsti posla, mestu rada, zaradi, radnom vremenu itd.',
+          'Samo trajanje ugovora'
+        ],
+        answer: 2,
+        explanation: 'Ugovor mora da sadrži ključne podatke o stranama, poslu, zaradi, radnom vremenu i sl.'
+      },
+      {
+        question: 'Koji oblik radnog odnosa je pravilo?',
+        options: [
+          'Rad na određeno vreme',
+          'Rad na neodređeno vreme',
+          'Rad bez ugovora',
+          'Volontiranje'
+        ],
+        answer: 1,
+        explanation: 'Rad na neodređeno vreme je pravilo; rad na određeno je izuzetak.'
+      },
+      {
+        question: 'Da li je dozvoljena diskriminacija u zapošljavanju?',
+        options: ['Da', 'Ne'],
+        answer: 1,
+        explanation: 'Zakon izričito zabranjuje diskriminaciju po bilo kom osnovu u vezi sa radom.'
+      }
+    ]
+  },
+
+  'blok4_kviz2': {
+    title: 'Blok 4 – Zakon o radu – Kviz 2',
+    questions: [
+      {
+        question: 'Šta je prekovremeni rad?',
+        options: [
+          'Rad subotom',
+          'Rad koji se obavlja preko punog radnog vremena po nalogu poslodavca',
+          'Rad sa nepunim radnim vremenom',
+          'Rad od kuće'
+        ],
+        answer: 1,
+        explanation: 'Prekovremeni rad je dodatni rad iznad punog radnog vremena.'
+      },
+      {
+        question: 'Koliko je minimalni godišnji odmor po Zakonu o radu?',
+        options: ['10 radnih dana', '15 radnih dana', '20 radnih dana', '30 radnih dana'],
+        answer: 2,
+        explanation: 'Minimalni godišnji odmor je najmanje 20 radnih dana.'
+      },
+      {
+        question: 'Koja kategorija uživa posebnu zaštitu po Zakonu o radu?',
+        options: [
+          'Zaposleni mlađi od 18 godina',
+          'Samo direktori',
+          'Samo radnici u IT sektoru',
+          'Samo stariji od 60 godina'
+        ],
+        answer: 0,
+        explanation: 'Maloletni zaposleni imaju posebnu zaštitu, kao i trudnice, porodilje itd.'
+      },
+      {
+        question: 'Šta je minimalna zarada?',
+        options: [
+          'Najveća plata u firmi',
+          'Zarada ispod koje se ne može platiti za standardni radni učinak',
+          'Zarada direktora',
+          'Dodatak za noćni rad'
+        ],
+        answer: 1,
+        explanation: 'Minimalna zarada je zakonom utvrđena najniža zarada za puno radno vreme i učinak.'
+      },
+      {
+        question: 'Da li zaposleni ima pravo na dnevni odmor?',
+        options: ['Da', 'Ne'],
+        answer: 0,
+        explanation: 'Zaposleni ima pravo na dnevni i nedeljni odmor prema Zakonu o radu.'
+      },
+      {
+        question: 'Šta je sindikat?',
+        options: [
+          'Organ poslodavca',
+          'Udruženje zaposlenih radi zaštite njihovih prava i interesa',
+          'Sud',
+          'Politička stranka'
+        ],
+        answer: 1,
+        explanation: 'Sindikat je organizacija zaposlenih za zaštitu radnih i socijalnih prava.'
+      },
+      {
+        question: 'Ko može da bude član sindikata?',
+        options: [
+          'Samo poslodavac',
+          'Samo državni službenici',
+          'Zaposleni i drugi koji rade po osnovu rada',
+          'Samo penzioneri'
+        ],
+        answer: 2,
+        explanation: 'Pravo na sindikalno organizovanje imaju zaposleni i drugi radno angažovani.'
+      },
+      {
+        question: 'Šta je kolektivni ugovor?',
+        options: [
+          'Ugovor između dva poslodavca',
+          'Opšti akt države',
+          'Ugovor između sindikata i poslodavca o pravima i obavezama iz rada',
+          'Ugovor između radnika'
+        ],
+        answer: 2,
+        explanation: 'Kolektivni ugovor reguliše radna prava i obaveze na širem nivou od pojedinačnog ugovora.'
+      },
+      {
+        question: 'Koje lice ima dodatnu zaštitu od otkaza?',
+        options: [
+          'Zaposleni osuđen za krivično delo',
+          'Trudnica',
+          'Zaposleni koji kasni na posao',
+          'Zaposleni koji je u sukobu sa kolegama'
+        ],
+        answer: 1,
+        explanation: 'Trudnica ima posebnu zaštitu – radni odnos joj se ne može otkazati u trudnoći.'
+      },
+      {
+        question: 'Da li zaposleni može biti stavljen u nepovoljniji položaj zbog sindikalne aktivnosti?',
+        options: ['Da', 'Ne'],
+        answer: 1,
+        explanation: 'Zakon zabranjuje diskriminaciju zbog članstva ili delovanja u sindikatu.'
+      }
+    ]
+  },
+
+  // ===================== BLOK 5 – STRATEGIJA ZAPOŠLJAVANJA =====================
+  'blok5_kviz1': {
+    title: 'Blok 5 – Strategija zapošljavanja – Kviz 1',
+    questions: [
+      {
+        question: 'Koji je opšti cilj Strategije zapošljavanja 2021–2026?',
+        options: [
+          'Smanjenje javnog duga',
+          'Uspostavljen stabilan i održivi rast zaposlenosti zasnovan na znanju i dostojanstvenom radu',
+          'Povećanje profita poslodavaca',
+          'Smanjenje broja zaposlenih u javnom sektoru'
+        ],
+        answer: 1,
+        explanation: 'Opšti cilj je stabilan i održivi rast zaposlenosti zasnovan na znanju i dostojanstvenom radu.'
+      },
+      {
+        question: 'Koliko posebnih ciljeva ima Strategija?',
+        options: ['1', '2', '3', '4'],
+        answer: 2,
+        explanation: 'Strategija ima tri posebna cilja.'
+      },
+      {
+        question: 'Na šta se odnosi Poseban cilj 1?',
+        options: [
+          'Samo na lokalnu politiku',
+          'Ostvaren rast kvalitetne zaposlenosti kroz međusektorske mere',
+          'Samo na poresku politiku',
+          'Samo na obrazovanje'
+        ],
+        answer: 1,
+        explanation: 'Poseban cilj 1 fokusira se na kvalitetnu zaposlenost kroz međusektorsko delovanje.'
+      },
+      {
+        question: 'Koji pokazatelj meri učešće mladih koji nisu u obrazovanju, zapošljavanju ili obuci?',
+        options: ['Stopa zaposlenosti', 'Stopa NEET', 'Stopa aktivnosti', 'Stopa ranjive zaposlenosti'],
+        answer: 1,
+        explanation: 'NEET stopa meri mlade koji nisu u obrazovanju, zapošljavanju ili obuci.'
+      },
+      {
+        question: 'Šta je ranjiva zaposlenost?',
+        options: [
+          'Rad u državnoj upravi',
+          'Rad sa visokom platom',
+          'Nesigurni oblici zaposlenja bez adekvatne zaštite',
+          'Samo rad na određeno vreme u javnom sektoru'
+        ],
+        answer: 2,
+        explanation: 'Ranjiva zaposlenost podrazumeva nesigurne, nezaštićene oblike rada.'
+      },
+      {
+        question: 'Koje grupe su prepoznate kao teže zapošljive u Strategiji?',
+        options: [
+          'Žene, mladi, osobe sa invaliditetom, Romi',
+          'Samo visokoobrazovani',
+          'Samo funkcioneri',
+          'Samo zaposleni u IT sektoru'
+        ],
+        answer: 0,
+        explanation: 'Strategija posebno ističe žene, mlade (posebno NEET), OSI i Rome.'
+      },
+      {
+        question: 'Na šta je usmeren Poseban cilj 2?',
+        options: [
+          'Unapređenje poreskog sistema',
+          'Unapređenje institucionalnog okvira',
+          'Unapređenje položaja nezaposlenih lica na tržištu rada',
+          'Privlačenje turista'
+        ],
+        answer: 2,
+        explanation: 'Poseban cilj 2 usmeren je na bolje uključivanje nezaposlenih na tržište rada.'
+      },
+      {
+        question: 'Šta znači pristup zasnovan na podacima (evidence-based)?',
+        options: [
+          'Osla njanje na lični utisak',
+          'Korišćenje podataka i analiza pri donošenju odluka',
+          'Oslanjanje samo na političke odluke',
+          'Ukidanje statistike'
+        ],
+        answer: 1,
+        explanation: 'Politika zasnovana na podacima koristi statistiku i evaluacije za planiranje mera.'
+      },
+      {
+        question: 'Koji pokazatelj meri dugoročnu nezaposlenost?',
+        options: ['Stopa zaposlenosti', 'Stopa aktivnosti', 'Stopa dugoročne nezaposlenosti', 'Stopa ranjive zaposlenosti'],
+        answer: 2,
+        explanation: 'Stopa dugoročne nezaposlenosti meri udeo lica koja su nezaposlena duži period (12+ meseci).'
+      },
+      {
+        question: 'Zašto je važno praćenje i vrednovanje mera aktivne politike zapošljavanja?',
+        options: [
+          'Da bi se smanjila transparentnost',
+          'Da bi se mere mogle prilagođavati i poboljšavati',
+          'Da se smanji broj izveštaja',
+          'Da se ukinu sve mere'
+        ],
+        answer: 1,
+        explanation: 'Praćenje i evaluacija omogućavaju da se vidi šta funkcioniše i da se mere unaprede.'
+      }
+    ]
+  },
+
+  'blok5_kviz2': {
+    title: 'Blok 5 – Strategija zapošljavanja – Kviz 2',
+    questions: [
+      {
+        question: 'Na šta je usmeren Poseban cilj 3 Strategije?',
+        options: [
+          'Unapređenje institucionalnog okvira za politiku zapošljavanja',
+          'Smanjenje broja sudova',
+          'Privatizaciju javnih preduzeća',
+          'Uvođenje nove valute'
+        ],
+        answer: 0,
+        explanation: 'Poseban cilj 3 odnosi se na unapređenje institucionalnog i zakonodavnog okvira.'
+      },
+      {
+        question: 'Mera 1.1 (Unapređenje uslova za razvoj kvalitetne radne snage) bavi se:',
+        options: [
+          'Samo poreskom politikom',
+          'Obrazovanjem, dualnim obrazovanjem, kvalifikacijama i celoživotnim učenjem',
+          'Samo penzijama',
+          'Samo radom inspekcije'
+        ],
+        answer: 1,
+        explanation: 'Mera 1.1 naglasak stavlja na obrazovanje i razvoj kompetencija.'
+      },
+      {
+        question: 'Mera 1.2 (Povećanje isplativosti i kvaliteta rada) se najviše odnosi na:',
+        options: [
+          'Poresko rasterećenje rada i suzbijanje rada na crno',
+          'Uvođenje novih praznika',
+          'Smanjenje broja škola',
+          'Privatizaciju sudova'
+        ],
+        answer: 0,
+        explanation: 'Mera 1.2 bavi se poreskom politikom, prekarnošću i inspekcijom rada.'
+      },
+      {
+        question: 'Šta je cilj mere 1.3 (Podsticanje kreiranja poslova)?',
+        options: [
+          'Smanjenje investicija',
+          'Podrška investicijama i razvoju preduzetništva radi otvaranja novih radnih mesta',
+          'Smanjenje broja radnika',
+          'Ukidanje preduzetništva'
+        ],
+        answer: 1,
+        explanation: 'Mera 1.3 podstiče investicije, preduzetništvo i nove poslove.'
+      },
+      {
+        question: 'Mera 1.4 (Integrisanje korisnika usluga socijalne zaštite na tržište rada) se bavi:',
+        options: [
+          'Samo socijalnom pomoći bez aktivacije',
+          'Povezivanjem sistema socijalne zaštite i zapošljavanja radi uključivanja radno sposobnih korisnika',
+          'Smanjenjem svih davanja',
+          'Zabr anom rada korisnicima pomoći'
+        ],
+        answer: 1,
+        explanation: 'Cilj je da radno sposobni korisnici socijalne zaštite budu aktivirani i zaposleni.'
+      },
+      {
+        question: 'Mera 1.5 (Jačanje lokalne politike zapošljavanja) podrazumeva:',
+        options: [
+          'Centralizaciju svih odluka u Beogradu',
+          'Uključivanje lokalnih saveta za zapošljavanje i lokalnih planova',
+          'Ukidanje lokalnih samouprava',
+          'Samo smanjenje poreza'
+        ],
+        answer: 1,
+        explanation: 'Mera jača lokalne savete, planove i mere na nivou opština i gradova.'
+      },
+      {
+        question: 'Mera 2.4 (Unapređenje položaja žena na tržištu rada) usmerena je na:',
+        options: [
+          'Smanjenje učešća žena u tržištu rada',
+          'Smanjenje rodnog i platnog jaza i podršku ženskom preduzetništvu',
+          'Zabranu rada porodiljama',
+          'Ukidanje brige o deci'
+        ],
+        answer: 1,
+        explanation: 'Mera ima za cilj bolje uslove za žene i smanjenje rodnog jaza.'
+      },
+      {
+        question: 'Mera 2.5 (Poboljšanje položaja mladih) pominje program:',
+        options: [
+          'Garancija za mlade',
+          'Garancija za penzionere',
+          'Garancija za poslodavce',
+          'Garancija za investitore'
+        ],
+        answer: 0,
+        explanation: 'Strategija predviđa uvođenje programa Garancija za mlade.'
+      },
+      {
+        question: 'Mera 2.6 (Poboljšanje položaja osoba sa invaliditetom) naglašava:',
+        options: [
+          'Smanjenje zapošljavanja OSI',
+          'Stvaranje jednakih uslova za pristup i ostanak OSI na tržištu rada',
+          'Zabranu rada OSI',
+          'Ukidanje subvencija'
+        ],
+        answer: 1,
+        explanation: 'Cilj je bolji pristup zapošljavanju i podrška OSI.'
+      },
+      {
+        question: 'Mera 3.2 (Jačanje kapaciteta nosilaca poslova zapošljavanja) se odnosi na:',
+        options: [
+          'Smanjenje broja zaposlenih u NSZ',
+          'Jačanje Ministarstva, NSZ, agencija za zapošljavanje i dijaloga',
+          'Zatvaranje filijala NSZ',
+          'Ukidanje saradnje sa civilnim sektorom'
+        ],
+        answer: 1,
+        explanation: 'Mera jača kapacitete institucija koje sprovode politiku zapošljavanja i dijalog.'
+      }
+    ]
+  },
+
+  // ===================== BLOK 6 – AKCIONI PLAN =====================
+  'blok6_kviz1': {
+    title: 'Blok 6 – Akcioni plan – Kviz 1',
+    questions: [
+      {
+        question: 'Ko prvenstveno sprovodi mere aktivne politike zapošljavanja (APZ) iz Akcionog plana?',
+        options: [
+          'Ministarstvo finansija',
+          'Nacionalna služba za zapošljavanje (NSZ)',
+          'Sudovi',
+          'Privredna komora'
+        ],
+        answer: 1,
+        explanation: 'NSZ je glavni nosilac sprovođenja mera aktivne politike zapošljavanja.'
+      },
+      {
+        question: 'Šta obuhvata posredovanje u zapošljavanju?',
+        options: [
+          'Povezivanje tražilaca zaposlenja i poslodavaca',
+          'Davanje kredita poslodavcima',
+          'Sudski sporovi',
+          'Kontrolu budžeta'
+        ],
+        answer: 0,
+        explanation: 'Posredovanje je povezivanje nezaposlenih i poslodavaca radi zasnivanja radnog odnosa.'
+      },
+      {
+        question: 'Koji je cilj savetovanja za zapošljavanje?',
+        options: [
+          'Da se lica odvrate od traženja posla',
+          'Da se proceni zapošljivost i utvrdi nivo potrebne podrške',
+          'Da se sudi licima',
+          'Da se smanji broj korisnika NSZ'
+        ],
+        answer: 1,
+        explanation: 'Savetovanje procenjuje zapošljivost i planira mere podrške.'
+      },
+      {
+        question: 'Stručna praksa prema Akcionom planu je:',
+        options: [
+          'Rad bez ikakvog ugovora',
+          'Stručno osposobljavanje bez zasnivanja radnog odnosa',
+          'Rad samo u javnom sektoru',
+          'Samo volontiranje bez ikakve naknade i praćenja'
+        ],
+        answer: 1,
+        explanation: 'Stručna praksa je osposobljavanje za samostalan rad bez radnog odnosa.'
+      },
+      {
+        question: 'Ko su prioritet za uključivanje u stručnu praksu?',
+        options: [
+          'Samo visokoobrazovani',
+          'Osobe sa invaliditetom i Romi/Romkinje',
+          'Samo lica starija od 50 godina',
+          'Svi zaposleni'
+        ],
+        answer: 1,
+        explanation: 'Akcioni plan posebno navodi OSI i Rome kao prioritet za stručnu praksu.'
+      },
+      {
+        question: 'Pripravništvo za mlade podrazumeva:',
+        options: [
+          'Osposobljavanje bez ugovora o radu',
+          'Osposobljavanje uz zasnivanje radnog odnosa',
+          'Samo volontiranje',
+          'Rad u inostranstvu'
+        ],
+        answer: 1,
+        explanation: 'Pripravništvo se realizuje uz ugovor o radu – mladi su u radnom odnosu.'
+      },
+      {
+        question: 'Mera “sticanje praktičnih znanja” je namenjena:',
+        options: [
+          'Samo licima sa visokim obrazovanjem',
+          'Licima bez srednje škole, dugoročno nezaposlenim, OSI, Romima i korisnicima NSP',
+          'Samo poslodavcima',
+          'Samo državnim službenicima'
+        ],
+        answer: 1,
+        explanation: 'Mera cilja lica sa slabijom zapošljivošću i manjkom praktičnih veština.'
+      },
+      {
+        question: 'Šta je cilj obuka za tržište rada?',
+        options: [
+          'Smanjenje znanja nezaposlenih',
+          'Sticanje znanja i veština u skladu sa potrebama poslodavaca',
+          'Zamena formalnog obrazovanja',
+          'Samo popunjavanje statistike'
+        ],
+        answer: 1,
+        explanation: 'Obuke su usmerene na veštine tražene na tržištu rada.'
+      },
+      {
+        question: 'Ko sprovodi obuke na zahtev poslodavca za nezaposlene?',
+        options: [
+          'Isključivo sudovi',
+          'Javno priznati organizatori obrazovanja odraslih i/ili škole, u saradnji sa NSZ i poslodavcem',
+          'Samo ministar',
+          'Samo poslodavac bez kontrole'
+        ],
+        answer: 1,
+        explanation: 'Obuke organizuju JPOA/škole uz učešće NSZ i poslodavca.'
+      },
+      {
+        question: 'Šta je funkcionalno osnovno obrazovanje odraslih (FOOO) u Akcionom planu?',
+        options: [
+          'Program za visoko obrazovanje',
+          'Program sticanja osnovnog obrazovanja i osnovnih kompetencija za odrasle',
+          'Program za penzionere',
+          'Program sportskih aktivnosti'
+        ],
+        answer: 1,
+        explanation: 'FOOO omogućava odraslima bez osnovnog obrazovanja da ga steknu i poboljšaju zapošljivost.'
+      }
+    ]
+  },
+
+  'blok6_kviz2': {
+    title: 'Blok 6 – Akcioni plan – Kviz 2',
+    questions: [
+      {
+        question: 'Šta je subvencija za zapošljavanje nezaposlenih lica iz kategorija teže zapošljivih?',
+        options: [
+          'Kredit sa visokim kamatama',
+          'Jednokratni finansijski podsticaj poslodavcu da zaposli lice iz ranjive grupe',
+          'Kazna za poslodavca',
+          'Porez za nezaposlenog'
+        ],
+        answer: 1,
+        explanation: 'Subvencija motiviše poslodavce da zaposle teže zapošljiva lica.'
+      },
+      {
+        question: 'Šta obuhvata podrška samozapošljavanju?',
+        options: [
+          'Samo davanje novca',
+          'Subvenciju + obuku za preduzetništvo + mentoring podršku',
+          'Samo savet putem telefona',
+          'Samo kredit kod banke'
+        ],
+        answer: 1,
+        explanation: 'Podrška uključuje i novac i stručnu podršku da bi posao opstao.'
+      },
+      {
+        question: 'Šta je subvencija zarade za osobu sa invaliditetom bez radnog iskustva?',
+        options: [
+          'Naknada koju prima nezaposleni',
+          'Naknada poslodavcu dela zarade OSI zaposl ene na neodređeno vreme',
+          'Porez za poslodavca',
+          'Smanjenje penzije'
+        ],
+        answer: 1,
+        explanation: 'Subvencija zarade pomaže poslodavcu da zaposli OSI bez iskustva na neodređeno.'
+      },
+      {
+        question: 'Šta je radna aktivacija osoba sa invaliditetom?',
+        options: [
+          'Isključivo volonterski rad',
+          'Mera zapošljavanja OSI uz naknadu zarade radi motivacije i integracije',
+          'Kazna za OSI',
+          'Program rekreacije'
+        ],
+        answer: 1,
+        explanation: 'Radna aktivacija podrazumeva zapošljavanje uz podršku radi uključivanja OSI na tržište.'
+      },
+      {
+        question: 'Šta znači prilagođavanje radnog mesta za osobu sa invaliditetom?',
+        options: [
+          'Smanjenje plate',
+          'Tehničko i tehnološko opremanje i prilagođavanje prostora potrebama OSI',
+          'Zabranu rada',
+          'Prem meštanje u drugi grad'
+        ],
+        answer: 1,
+        explanation: 'Akcioni plan predviđa refundaciju troškova prilagođavanja radnog mesta za OSI.'
+      },
+      {
+        question: 'Radna asistencija za OSI je:',
+        options: [
+          'Pomoć u domaćinstvu',
+          'Stručna podrška na radnom mestu uz refundaciju troškova zarade asistenta',
+          'Samo psihološko savetovanje',
+          'Samo prevoz'
+        ],
+        answer: 1,
+        explanation: 'Radna asistencija pomaže OSI u učenju posla i obavljanju radnih zadataka.'
+      },
+      {
+        question: 'Šta je program Garancija za mlade prema Akcionom planu?',
+        options: [
+          'Obavezan vojni rok',
+          'Program da mladi do 30 godina dobiju kvalitetnu ponudu za posao/obrazovanje/praksu u roku od 4 meseca',
+          'Samo stipendija',
+          'Samo volontiranje'
+        ],
+        answer: 1,
+        explanation: 'Garancija za mlade obezbeđuje da mladi brzo dobiju adekvatnu ponudu.'
+      },
+      {
+        question: 'Gde se pilotira Garancija za mlade u periodu 2024–2026?',
+        options: [
+          'U svim filijalama NSZ',
+          'U tri filijale NSZ: Kruševac, Sremska Mitrovica i Niš',
+          'Samo u Beogradu',
+          'Samo u inostranstvu'
+        ],
+        answer: 1,
+        explanation: 'Pilot se sprovodi u tri filijale kao priprema za širu primenu.'
+      },
+      {
+        question: 'Šta znači da neko lice spada u “teže zapošljive” prema Akcionom planu?',
+        options: [
+          'Da ne želi da radi',
+          'Da zbog obrazovanja, godina, zdravstvenog stanja, socijalne situacije ili drugih okolnosti teže nalazi posao',
+          'Da ima visoku platu',
+          'Da je poslodavac'
+        ],
+        answer: 1,
+        explanation: 'Teže zapošljivi imaju objektivne prepreke za zapošljavanje.'
+      },
+      {
+        question: 'Navedene kategorije teže zapošljivih obuhvataju, između ostalog:',
+        options: [
+          'Visokoplaćene menadžere',
+          'Lica bez osnovnog/srednjeg obrazovanja, mlade bez iskustva, žene, OSI, Rome, korisnike NSP, starije, dugoročno nezaposlene',
+          'Samo zaposlene u IT sektoru',
+          'Samo strane državljane'
+        ],
+        answer: 1,
+        explanation: 'Akcioni plan taksativno navodi više kategorija teže zapošljivih lica.'
+      }
+    ]
+  },
+
+  'final_test_v1': {
+    title: 'Finalni test – Verzija 1 (20 pitanja)',
+    questions: [
+      // USTAV
+      {
+        question: 'Koje pravo omogućava građanima da formiraju sindikate, udruženja i političke stranke?',
+        options: [
+          'Pravo na udruživanje',
+          'Sloboda kretanja',
+          'Pravo na peticiju',
+          'Pravo na imovinu'
+        ],
+        answer: 0,
+        explanation: 'Ustav garantuje slobodu udruživanja – na tom pravu počivaju udruženja, sindikati i stranke.'
+      },
+      {
+        question: 'Koja izjava najbolje opisuje načelo jednakosti građana iz Ustava?',
+        options: [
+          'Svi su jednaki pred Ustavom i zakonom, bez obzira na lična svojstva',
+          'Muškarci imaju prednost pri zapošljavanju',
+          'Samo državljani imaju prava, stranci nemaju nijedno',
+          'Stranke različitih političkih uverenja imaju različita osnovna prava'
+        ],
+        answer: 0,
+        explanation: 'Načelo jednakosti znači da niko ne sme biti povlašćen ili diskriminisan zbog ličnih svojstava.'
+      },
+      {
+        question: 'Šta je obaveza države u vezi sa ljudskim i manjinskim pravima prema Ustavu?',
+        options: [
+          'Da ih samo proglasi u tekstu Ustava',
+          'Da ih poštuje, štiti i unapređuje',
+          'Da ih ograniči kad god je to politički korisno',
+          'Da ih prepusti samo sudovima bez sopstvene odgovornosti'
+        ],
+        answer: 1,
+        explanation: 'Ustav izričito propisuje da je država dužna da poštuje, štiti i unapređuje ljudska i manjinska prava.'
+      },
+
+      // DRŽAVNI ORGANI
+      {
+        question: 'Ko predlaže kandidata za predsednika Vlade (mandatara) Narodnoj skupštini?',
+        options: [
+          'Predsednik Republike',
+          'Narodna skupština',
+          'Ustavni sud',
+          'Građani na referendumu'
+        ],
+        answer: 0,
+        explanation: 'Predsednik Republike predlaže mandatara, a Narodna skupština ga bira.'
+      },
+      {
+        question: 'Ko bira Vladu Republike Srbije?',
+        options: [
+          'Predsednik Republike',
+          'Narodna skupština',
+          'Ustavni sud',
+          'Građani na neposrednim izborima'
+        ],
+        answer: 1,
+        explanation: 'Vlada stupa na dužnost kada je izabere Narodna skupština.'
+      },
+      {
+        question: 'Ko je, prema Ustavu, vrhovni komandant Vojske Srbije?',
+        options: [
+          'Predsednik Republike',
+          'Predsednik Vlade',
+          'Ministar odbrane',
+          'Načelnik Generalštaba'
+        ],
+        answer: 0,
+        explanation: 'Predsednik Republike je vrhovni komandant Vojske Srbije.'
+      },
+
+      // ZUP
+      {
+        question: 'Na koje subjekte se primenjuje Zakon o opštem upravnom postupku (ZUP)?',
+        options: [
+          'Samo na sudove',
+          'Na organe državne uprave, organe teritorijalne autonomije i lokalne samouprave i druga lica koja vrše javna ovlašćenja kada odlučuju o pravima i obavezama građana',
+          'Samo na privatne firme',
+          'Samo na Ustavni sud'
+        ],
+        answer: 1,
+        explanation: 'ZUP važi za organe uprave i nosioce javnih ovlašćenja kada odlučuju o pravima, obavezama i pravnim interesima stranaka.'
+      },
+      {
+        question: 'Šta znači načelo efikasnosti (ekonomičnosti) u ZUP-u?',
+        options: [
+          'Postupak treba da se vodi bez odugovlačenja i sa što manje troškova za stranku',
+          'Postupak treba da traje što duže da bi se prikupilo više taksi',
+          'Organ ne mora da poštuje nikakve rokove',
+          'Stranka snosi sve troškove, bez obzira na ishod postupka'
+        ],
+        answer: 0,
+        explanation: 'Načelo efikasnosti traži da se postupak vodi brzo i uz najmanje troškova za stranku.'
+      },
+      {
+        question: 'Ko ima pravo da se izjasni o činjenicama i dokazima pre donošenja rešenja?',
+        options: [
+          'Samo organ koji vodi postupak',
+          'Samo svedoci',
+          'Stranka i druga zainteresovana lica',
+          'Samo ministar nadležan za rad organa'
+        ],
+        answer: 2,
+        explanation: 'Stranka mora imati priliku da se izjasni o svim činjenicama i dokazima koji utiču na odluku.'
+      },
+      {
+        question: 'Šta predstavlja zapisnik u upravnom postupku?',
+        options: [
+          'Internu, neobaveznu zabelešku službenika',
+          'Službenu ispravu o radnjama preduzetim u postupku (npr. usmena rasprava, saslušanje)',
+          'Presudu suda',
+          'Rešenje o kažnjavanju stranke'
+        ],
+        answer: 1,
+        explanation: 'Zapisnik je službena isprava o toku bitnih radnji u postupku (iskazi, rasprava i dr.).'
+      },
+
+      // ZAKON O RADU
+      {
+        question: 'Kako se u Zakonu o radu definiše radno vreme?',
+        options: [
+          'Vreme koje zaposleni koristi za odmor',
+          'Vreme u kome je zaposleni dužan da obavlja poslove po nalogu poslodavca',
+          'Vreme prevoza do posla i sa posla',
+          'Vreme pauze za ručak kod kuće'
+        ],
+        answer: 1,
+        explanation: 'Radno vreme je period kada je zaposleni obavezan da radi za poslodavca.'
+      },
+      {
+        question: 'Šta je nepuno radno vreme?',
+        options: [
+          'Rad sa brojem časova manjim od punog radnog vremena, u skladu sa ugovorom o radu',
+          'Rad bez ugovora',
+          'Rad samo vikendom',
+          'Rad u dve smene'
+        ],
+        answer: 0,
+        explanation: 'Nepuno radno vreme je manje od punog (npr. manje od 40h nedeljno) po ugovoru.'
+      },
+      {
+        question: 'Da li se rad po ugovoru o delu smatra radnim odnosom prema Zakonu o radu?',
+        options: [
+          'Da, uvek',
+          'Ne, ugovor o delu nije radni odnos',
+          'Samo u javnom sektoru',
+          'Samo ako traje duže od godinu dana'
+        ],
+        answer: 1,
+        explanation: 'Ugovor o delu je građanskopravni, a ne radnopravni odnos.'
+      },
+      {
+        question: 'Koji akt, pored ugovora o radu, bliže uređuje prava i obaveze zaposlenih kod poslodavca?',
+        options: [
+          'Kolektivni ugovor i opšti akt poslodavca',
+          'Samo Ustav',
+          'Samo finansijski plan poslodavca',
+          'Sudski zapisnik'
+        ],
+        answer: 0,
+        explanation: 'Kolektivnim ugovorom i opštim aktom poslodavca dodatno se razrađuju prava i obaveze iz rada.'
+      },
+
+      // STRATEGIJA
+      {
+        question: 'Koji pokazatelj Strategija koristi da bi pratila smanjenje siromaštva među zaposlenima?',
+        options: [
+          'Stopu aktivnosti',
+          'Stopu rizika od siromaštva kod zaposlenih',
+          'Stopu dugoročne nezaposlenosti',
+          'Udeo BDP-a za mere APZ'
+        ],
+        answer: 1,
+        explanation: 'Stopa rizika od siromaštva kod zaposlenih meri koliko zaposlenih je i dalje u riziku od siromaštva.'
+      },
+      {
+        question: 'Koji je cilj Strategije u pogledu neformalne zaposlenosti?',
+        options: [
+          'Povećati udeo neformalne zaposlenosti',
+          'Zadržati neformalnu zaposlenost na istom nivou',
+          'Smanjiti udeo neformalne zaposlenosti',
+          'Pretvoriti sve poslove u povremene poslove'
+        ],
+        answer: 2,
+        explanation: 'Strategija predviđa smanjenje broja neformalno zaposlenih lica.'
+      },
+
+      // AKCIONI PLAN
+      {
+        question: 'Ko organizuje i sprovodi profesionalnu orijentaciju i savetovanje o planiranju karijere prema Akcionom planu?',
+        options: [
+          'Nacionalna služba za zapošljavanje preko filijala i centara za informisanje i profesionalno savetovanje (CIPS)',
+          'Ustavni sud',
+          'Ministarstvo unutrašnjih poslova',
+          'Samo škole, bez saradnje sa drugim institucijama'
+        ],
+        answer: 0,
+        explanation: 'Profesionalna orijentacija i savetovanje sprovode se u NSZ i CIPS centrima.'
+      },
+      {
+        question: 'Koji je glavni cilj mera aktivnog traženja posla (obuke za aktivno traženje posla, klub za traženje posla, trening samoefikasnosti)?',
+        options: [
+          'Da se smanji broj prijavljenih u evidenciji',
+          'Da se razviju veštine aktivnog traženja posla i poveća motivacija nezaposlenih',
+          'Da se proveri politička pripadnost nezaposlenih',
+          'Da se uvedu nove administrativne takse'
+        ],
+        answer: 1,
+        explanation: 'Mere aktivnog traženja posla jačaju veštine, samopouzdanje i motivaciju nezaposlenih.'
+      },
+      {
+        question: 'Šta je osnovna funkcija sajmova zapošljavanja prema Akcionom planu?',
+        options: [
+          'Zabava i druženje građana',
+          'Neposredan kontakt većeg broja poslodavaca i tražilaca zaposlenja na jednom mestu',
+          'Isključivo prodaja proizvoda bez ponude poslova',
+          'Politički miting'
+        ],
+        answer: 1,
+        explanation: 'Sajam zapošljavanja spaja puno poslodavaca i tražilaca posla na jednom mestu.'
+      },
+      {
+        question: 'Koji je jedan od uslova da jedinica lokalne samouprave dobije sufinansiranje mera APZ iz Akcionog plana?',
+        options: [
+          'Da nema ni jednog nezaposlenog',
+          'Da ima formiran lokalni savet za zapošljavanje i usvojen lokalni planski dokument u oblasti zapošljavanja',
+          'Da ukine sve lokalne poreze',
+          'Da nema nikakvu saradnju sa Nacionalnom službom za zapošljavanje'
+        ],
+        answer: 1,
+        explanation: 'JLS mora da ima lokalni savet za zapošljavanje i usvojen lokalni plan zapošljavanja.'
+      }
+    ]
+  },
+
+  'final_test_v2': {
+    title: 'Finalni test – Verzija 2 (20 pitanja)',
+    questions: [
+      // USTAV
+      {
+        question: 'Šta znači da je Srbija, prema Ustavu, sekularna država?',
+        options: [
+          'Crkva je odvojena od države i nijedna vera nije proglašena državnom religijom',
+          'Postoji jedna državna religija koju svi moraju da poštuju',
+          'Verske zajednice upravljaju državom',
+          'Zabranjeno je ispovedanje bilo koje vere'
+        ],
+        answer: 0,
+        explanation: 'Sekularna država znači odvojenost crkve i države i jednakost svih vera.'
+      },
+      {
+        question: 'Koje pravo omogućava građanima da organizuju proteste i javne skupove?',
+        options: [
+          'Pravo na mirno okupljanje',
+          'Pravo na imovinu',
+          'Pravo na državljanstvo',
+          'Pravo na azil'
+        ],
+        answer: 0,
+        explanation: 'Sloboda mirnog okupljanja omogućava proteste, mitinge i druge javne skupove.'
+      },
+      {
+        question: 'Šta Ustav propisuje o prinudnom radu?',
+        options: [
+          'Prinudni rad je dozvoljen u svim situacijama',
+          'Prinudni rad je zabranjen, osim u izuzetnim slučajevima predviđenim zakonom (npr. rat, vanredno stanje, izvršenje kazne)',
+          'Prinudni rad je obavezan za sve punoletne građane',
+          'Prinudni rad je dozvoljen samo za strane državljane'
+        ],
+        answer: 1,
+        explanation: 'Ustav zabranjuje prinudni rad, uz nekoliko jasno propisanih izuzetaka.'
+      },
+
+      // DRŽAVNI ORGANI
+      {
+        question: 'Ko, prema Ustavu, predstavlja Republiku Srbiju u zemlji i inostranstvu?',
+        options: [
+          'Predsednik Republike',
+          'Narodna skupština',
+          'Predsednik Vlade',
+          'Ministar spoljnih poslova'
+        ],
+        answer: 0,
+        explanation: 'Predsednik Republike predstavlja državu u zemlji i inostranstvu.'
+      },
+      {
+        question: 'Ko odlučuje o izboru i razrešenju Vlade?',
+        options: [
+          'Narodna skupština',
+          'Predsednik Republike',
+          'Ustavni sud',
+          'Građani na referendumu'
+        ],
+        answer: 0,
+        explanation: 'Narodna skupština bira i može razrešiti Vladu.'
+      },
+      {
+        question: 'Koja izjava o sudskoj vlasti je tačna?',
+        options: [
+          'Sudovi su deo izvršne vlasti',
+          'Sudovi su samostalni i nezavisni organi koji sude na osnovu Ustava, zakona i dokaza',
+          'Sudove bira Vlada na svake dve godine',
+          'Sudovi nemaju obavezu da poštuju Ustav'
+        ],
+        answer: 1,
+        explanation: 'Sudska vlast je samostalna i nezavisna i vezana je Ustavom i zakonom.'
+      },
+
+      // ZUP
+      {
+        question: 'Koja je glavna svrha usmene rasprave u upravnom postupku?',
+        options: [
+          'Da organ javno kritikuje stranku',
+          'Da se razjasne sporne činjenice i da stranke iznesu svoje navode i dokaze',
+          'Da se javno pročita rešenje',
+          'Da se produži trajanje postupka'
+        ],
+        answer: 1,
+        explanation: 'Usmena rasprava služi rasvetljavanju činjenica i omogućavanju stranama da se izjasne.'
+      },
+      {
+        question: 'Šta se smatra dokazom u upravnom postupku prema ZUP-u?',
+        options: [
+          'Samo pisane isprave',
+          'Samo izjava stranke',
+          'Svako sredstvo pogodno za utvrđivanje relevantne činjenice (isprave, svedoci, veštačenje i dr.)',
+          'Samo policijski izveštaji'
+        ],
+        answer: 2,
+        explanation: 'ZUP prihvata različita sredstva dokazivanja, sve dok su pogodna za utvrđivanje činjenica.'
+      },
+      {
+        question: 'Da li organ mora da vodi računa o sukobu interesa službenog lica koje odlučuje u postupku?',
+        options: [
+          'Ne, to je stvar dogovora stranaka',
+          'Ne, važno je samo da rešenje bude doneto',
+          'Da, službeno lice koje je u sukobu interesa ne sme da odlučuje u predmetu (postoji institut izuzeća)',
+          'Samo ako stranka podnese ustavnu žalbu'
+        ],
+        answer: 2,
+        explanation: 'Radi objektivnosti, službeno lice koje je u sukobu interesa mora biti izuzeto iz predmeta.'
+      },
+      {
+        question: 'Kada se upravni postupak obustavlja?',
+        options: [
+          'Kada je zahtev stranke usvojen',
+          'Kada stranka odustane od zahteva ili više ne postoje uslovi da se postupak vodi',
+          'Kada organ nema dovoljno službenika',
+          'Kada sud to naloži uvek, bez razloga'
+        ],
+        answer: 1,
+        explanation: 'Postupak se obustavlja ako je npr. stranka odustala ili je predmet izgubio svrhu.'
+      },
+
+      // ZAKON O RADU
+      {
+        question: 'Kako se plaća rad noću (između 22 i 6 časova) prema Zakonu o radu?',
+        options: [
+          'Isto kao rad danju, bez razlike',
+          'Uz uvećanu zaradu u odnosu na osnovnu',
+          'Zabranjen je uvek',
+          'Dozvoljen je samo u javnom sektoru'
+        ],
+        answer: 1,
+        explanation: 'Noćni rad se plaća uz uvećanje u odnosu na osnovnu zaradu.'
+      },
+      {
+        question: 'Šta je otkazni rok?',
+        options: [
+          'Vreme koje zaposlenom preostaje do penzije',
+          'Period između dostavljanja otkaza i prestanka radnog odnosa',
+          'Probni rad',
+          'Godišnji odmor'
+        ],
+        answer: 1,
+        explanation: 'Otkazni rok je vreme u kome zaposleni još radi nakon uručenja otkaza do prestanka odnosa.'
+      },
+      {
+        question: 'Koji od navedenih razloga predstavlja dozvoljen, redovan razlog za otkaz od strane poslodavca?',
+        options: [
+          'Tehnološki, ekonomski ili organizacioni višak (smanjen potreban broj izvršilaca)',
+          'Članstvo u sindikatu',
+          'Trudnoća zaposlene',
+          'Prijava nepravilnosti inspekciji rada'
+        ],
+        answer: 0,
+        explanation: 'Ekonomski i organizacioni razlozi mogu biti osnov za otkaz, ali ne i diskriminatorni razlozi.'
+      },
+      {
+        question: 'Šta predstavlja zaštita dostojanstva zaposlenog na radu?',
+        options: [
+          'Pravo poslodavca da zaposlene kritikuje na bilo koji način',
+          'Pravo zaposlenog da radi u okruženju bez zlostavljanja, uznemiravanja i ponižavanja',
+          'Obavezu zaposlenog da trpi uvrede nadređenih',
+          'Oslobađanje poslodavca od odgovornosti za ponašanje nadređenih'
+        ],
+        answer: 1,
+        explanation: 'Zakon štiti dostojanstvo zaposlenog i zabranjuje zlostavljanje i uznemiravanje.'
+      },
+
+      // STRATEGIJA
+      {
+        question: 'Koji pokazatelj se u Strategiji koristi da bi se pratilo izdvajanje države za mere aktivne politike zapošljavanja?',
+        options: [
+          'Stopa zaposlenosti',
+          'Udeo izdvajanja za mere APZ u BDP',
+          'Stopa nezaposlenosti',
+          'Broj poslodavaca'
+        ],
+        answer: 1,
+        explanation: 'Strategija prati udeo izdvajanja za mere APZ u BDP (npr. cilj 0,2% u 2026.).'
+      },
+      {
+        question: 'Šta je cilj u vezi sa pregovaračkim Poglavljem 19 (Socijalna politika i zapošljavanje) do 2024. godine?',
+        options: [
+          'Zatvaranje poglavlja bez ikakvih uslova',
+          'Ispunjeni uslovi za članstvo u EU u delu Poglavlja 19',
+          'Prekid pregovora sa EU',
+          'Ukidanje socijalne politike u Srbiji'
+        ],
+        answer: 1,
+        explanation: 'Strategija predviđa da do 2024. budu ispunjeni uslovi za članstvo u okviru Poglavlja 19.'
+      },
+
+      // AKCIONI PLAN
+      {
+        question: 'Ko sve može učestvovati u finansiranju mera Garancije za mlade prema Akcionom planu?',
+        options: [
+          'Samo fondovi Evropske unije',
+          'Budžet Republike Srbije, Finansijski plan NSZ, budžeti jedinica lokalne samouprave, IPA fondovi i donatorski projekti',
+          'Samo privatne firme',
+          'Samo jedinice lokalne samouprave'
+        ],
+        answer: 1,
+        explanation: 'Akcioni plan predviđa kombinovano finansiranje iz nacionalnih i međunarodnih izvora.'
+      },
+      {
+        question: 'Koje mere aktivne politike zapošljavanja jedinice lokalne samouprave mogu sufinansirati uz podršku sredstava Akcionog plana (primer)?',
+        options: [
+          'Stručnu praksu, pripravništvo za mlade, sticanje praktičnih znanja, obuke na zahtev poslodavca, javne radove, subvencije za zapošljavanje i samozapošljavanje',
+          'Samo izgradnju puteva i mostova',
+          'Samo socijalne novčane pomoći',
+          'Samo kulturne manifestacije'
+        ],
+        answer: 0,
+        explanation: 'Akcioni plan nabraja više mera APZ koje se mogu sufinansirati na lokalnom nivou.'
+      },
+      {
+        question: 'Šta je osnovni uslov u pogledu sopstvenog učešća jedinice lokalne samouprave za dobijanje sredstava iz Akcionog plana (osim izuzetaka za nerazvijene opštine)?',
+        options: [
+          'Da ne obezbedi nikakva sopstvena sredstva',
+          'Da obezbedi više od polovine potrebnih sredstava za finansiranje mere',
+          'Da finansira tačno 10% troškova mere',
+          'Da obezbedi 100% sredstava za meru'
+        ],
+        answer: 1,
+        explanation: 'Pravilo je da JLS obezbedi više od polovine sredstava, osim u posebno nerazvijenim područjima.'
+      },
+      {
+        question: 'Kako se u Akcionom planu određuje koji pojedinac iz kategorije teže zapošljivih ima prioritet za uključivanje u meru?',
+        options: [
+          'Po redosledu prijave (“ko prvi, njegova mera”)',
+          'Na osnovu ličnog poznanstva sa poslodavcem',
+          'Na osnovu procene zapošljivosti i individualnog plana zapošljavanja',
+          'Nasumičnim izvlačenjem'
+        ],
+        answer: 2,
+        explanation: 'Prioritet se zasniva na proceni zapošljivosti i individualnom planu zapošljavanja, a ne na vezama.'
+      }
+    ]
+  }
+
+};
+
+// ====== UI LOGIKA ======
+const quizSelect = document.getElementById('quizSelect');
+const loadQuizBtn = document.getElementById('loadQuizBtn');
+const submitBtn = document.getElementById('submitBtn');
+const quizArea = document.getElementById('quizArea');
+const resultDiv = document.getElementById('result');
+
+// napuni dropdown
+for (const key in quizData) {
+  const opt = document.createElement('option');
+  opt.value = key;
+  opt.textContent = quizData[key].title;
+  quizSelect.appendChild(opt);
+}
+
+function renderQuiz(key) {
+  const quiz = quizData[key];
+  quizArea.innerHTML = '';
+  resultDiv.style.display = 'none';
+  resultDiv.textContent = '';
+  submitBtn.disabled = false;
+
+  const title = document.createElement('h2');
+  title.textContent = quiz.title;
+  quizArea.appendChild(title);
+
+  quiz.questions.forEach((q, index) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.dataset.index = index;
+
+    const qTitle = document.createElement('h2');
+    qTitle.textContent = (index + 1) + '. ' + q.question;
+    qDiv.appendChild(qTitle);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options';
+
+    q.options.forEach((opt, i) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'q' + index;
+      input.value = i;
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(String.fromCharCode(65 + i) + ') ' + opt));
+      optsDiv.appendChild(label);
+    });
+
+    qDiv.appendChild(optsDiv);
+    quizArea.appendChild(qDiv);
+  });
+}
+
+function gradeQuiz() {
+  const key = quizSelect.value;
+  const quiz = quizData[key];
+  const questionsDivs = quizArea.querySelectorAll('.question');
+  let score = 0;
+
+  questionsDivs.forEach((qDiv, idx) => {
+    const radios = qDiv.querySelectorAll('input[type="radio"]');
+    let selected = -1;
+    radios.forEach(r => {
+      if (r.checked) selected = parseInt(r.value, 10);
+    });
+
+    const labels = qDiv.querySelectorAll('label');
+    labels.forEach(l => l.classList.remove('correct', 'incorrect'));
+
+    const correctIndex = quiz.questions[idx].answer;
+    if (selected === correctIndex) {
+      score++;
+      labels[correctIndex].classList.add('correct');
+    } else {
+      if (selected !== -1) {
+        labels[selected].classList.add('incorrect');
+      }
+      labels[correctIndex].classList.add('correct');
+    }
+
+    let expl = qDiv.querySelector('.explanation');
+    if (!expl) {
+      expl = document.createElement('div');
+      expl.className = 'explanation';
+      qDiv.appendChild(expl);
+    }
+    expl.textContent = 'Objašnjenje: ' + quiz.questions[idx].explanation;
+  });
+
+  resultDiv.style.display = 'block';
+  resultDiv.textContent = `Rezultat: ${score} / ${quiz.questions.length} tačnih.`;
+}
+
+// event listeners
+loadQuizBtn.addEventListener('click', () => {
+  const key = quizSelect.value;
+  renderQuiz(key);
+});
+
+submitBtn.addEventListener('click', () => {
+  gradeQuiz();
+});
+
+// učitaj prvi kviz automatski (prvi u listi)
+if (quizSelect.options.length > 0) {
+  renderQuiz(quizSelect.options[0].value);
+}
+</script>
+</body>
+</html>
